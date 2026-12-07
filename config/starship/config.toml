@@ -15,11 +15,7 @@ $aws\
 $env_var\
 $line_break\
 $directory\
-$git_branch\
-$git_commit\
-$git_state\
-$git_status\
-${custom.jujutsu}\
+$vcs\
 $docker_context\
 $package\
 $bun\
@@ -126,6 +122,25 @@ stashed = "◌"
 untracked = "?"
 format = "([\\[$staged$modified$conflicted$untracked$stashed$renamed$deleted$ahead$behind$diverged\\]]($style)) "
 
+[vcs]
+# jj first: colocated jj repos (.jj + .git) show jj instead of git
+order = ["jj", "git", "hg", "pijul", "fossil"]
+git_modules = "$git_branch$git_commit$git_state$git_status"
+jj_modules = "$jj_bookmark$jj_change$jj_status"
+
+[jj_bookmark]
+symbol = "󰃀 "
+format = "[$symbol$bookmark(@$remote)$diverged( \\(+$overflow_count others\\))]($style) "
+
+[jj_change]
+format = "[jj](bold purple) $change "
+
+[jj_status]
+conflicted = "!"
+deleted = "×"
+modified = "*"
+format = "([\\[$all\\]]($style) )"
+
 [golang]
 symbol = " golang "
 
@@ -210,18 +225,6 @@ show_always = true
 style_user = "bold blue"
 style_root = "bold red"
 format = "[ $user]($style) "
-
-[custom.jujutsu]
-description = "Jujutsu VCS"
-command = """
-    jj log 2>/dev/null --no-graph --ignore-working-copy --color=always --revisions @ \
-        --template '
-            separate(" ",
-                if(conflict, label("conflict", "×")),
-            )
-        '
-    """
-detect_folders = [".jj"]
 
 [palettes.catppuccin_macchiato]
 rosewater = "#f4dbd6"
